@@ -1,5 +1,0 @@
- .leaflet-tooltip img,
-.leaflet-popup-content img {
-height: auto !important;
-max-width: 100%;
-}
