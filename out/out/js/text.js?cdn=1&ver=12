@@ -1,0 +1,130 @@
+"use strict";
+(function() {
+var zlbls = [];
+map17105.labelMarker = function(feature, latlng) {
+var opts = { };
+opts = feature.properties.style;
+opts.bubblingMouseEvents = true;
+opts.pane = 'overlayPane'; opts.zIndexOffset = 1000;
+var lm = new LabelMarker(latlng, opts);
+for(var z = 0 ; z <= 18 ; z++) {
+if(typeof(opts['zoomTextSize'+z]) == 'string' && L.Util.trim(opts['zoomTextSize'+z]) != '') {
+zlbls.push(lm);
+break;
+}
+}
+return lm;
+};
+map17105.whenReady(function() {
+map17105.on('zoom', function(ev) {
+var lblsPane = map17105.getPane('overlayPane');
+lblsPane.style.fontSize = '';
+var z_start = Math.max(0, Math.min(18, parseInt(map17105.getZoom())));
+z_start = z_start - ((z_start + 1) % 1);
+var zoom_sizes = JSON.parse('{"0":"0","1":"0","2":"3","3":"6","4":"10","5":"17","6":"35","7":"10","8":"","9":"","10":"","11":"","12":"","13":"","14":"","15":"","16":"","17":"","18":""}');
+for(var z = z_start ; z >= 0 ; z -= 1) {
+if(typeof(zoom_sizes[z]) == 'string' && L.Util.trim(zoom_sizes[z]) != '') {
+lblsPane.style.fontSize = (parseFloat(L.Util.trim(zoom_sizes[z])) / map17105.getZoomScale(z))+'px';
+break;
+}
+}
+for(var i = 0 ; i < zlbls.length ; i++) {
+zlbls[i].resetStyle();
+}
+});
+});
+var LabelIcon = L.Icon.extend({
+options: {
+iconSize: [0, 0],
+text: false,
+className: 'leaflet-label-marker'
+},
+createIcon: function (oldIcon) {
+var div = (oldIcon && oldIcon.tagName === 'DIV') ? oldIcon : document.createElement('div'),
+options = this.options;
+var className = options.className+'-text' + (L.Browser.webkit?' webkit':'');
+var innerDiv = (div.children.length == 1 && div.children[0].tagName === 'DIV')
+? (L.DomUtil.addClass(div.children[0], className), div.children[0])
+: L.DomUtil.create('div', className);
+L.DomUtil.empty(div);
+innerDiv = div.appendChild(innerDiv);
+this.setText(div, options.text !== false ? options.text : '');
+this._setIconStyles(div, 'icon');
+return div;
+},
+createShadow: function () {
+return null;
+},
+setText: function(icon, text) {
+if(false === text)
+return;
+var inner = icon.children[0];
+inner[typeof inner.textContent != 'undefined' ? 'textContent' : 'innerText'] = text;
+}
+});
+var LabelMarker = L.Marker.extend({
+options: {
+icon: new LabelIcon(),
+text: false,
+textFont: '',
+textSize: 0,
+textColor: '',
+textOpacity: 1,
+pane: 'markerPane'
+},
+initialize: function(latlng, options) {
+L.Marker.prototype.initialize.call(this, latlng, options);
+this.defaultOptions = this.options;
+this._lastFont = '';
+this.setStyle(this.options);
+},
+onAdd: function(map) {
+L.Marker.prototype.onAdd.call(this, map);
+this.setStyle(this.options);
+},
+setText: function(text) {
+var opts = this.options;
+opts.icon.options.text = opts.text = text;
+if(this._icon) opts.icon.setText(this._icon, text);
+return this;
+},
+setTextOpacity: function (opacity) {
+this.options.textOpacity = opacity;
+if (this._map) {
+this._updateOpacity();
+}
+return this;
+},
+_updateOpacity: function () {
+var opacity = this.options.textOpacity;
+L.DomUtil.setOpacity(this._icon, opacity);
+},
+resetStyle: function () {
+this.options = L.Util.extend({}, this.defaultOptions);
+this.setStyle(this.options);
+return this;
+},
+setStyle: function(options) {
+L.setOptions(this, options);
+var opts = this.options;
+if(opts.text !== false) this.setText(opts.text);
+if(this._icon) {
+if(this._lastFont) L.DomUtil.removeClass(this._icon, this._lastFont);
+this._lastFont = opts.textFont || '';
+if(this._lastFont) L.DomUtil.addClass(this._icon, this._lastFont);
+this._icon.style.fontSize = opts.textSize ? (opts.textSize +'px') : '';
+var z_start = Math.max(0, Math.min(18, parseInt(this._map.getZoom())));
+z_start = z_start - ((z_start + 1) % 1);
+for(var z = z_start ; z >= 0 ; z -= 1) {
+if(typeof(opts['zoomTextSize'+z]) == 'string' && L.Util.trim(opts['zoomTextSize'+z]) != '') {
+this._icon.style.fontSize = (parseFloat(L.Util.trim(opts['zoomTextSize'+z])) / this._map.getZoomScale(z)) +'px';
+break;
+}
+}
+this._icon.style.color = opts.textColor;
+}
+this.setTextOpacity(opts.textOpacity);
+return this;
+}
+});
+})();

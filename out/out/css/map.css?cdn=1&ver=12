@@ -1,0 +1,28 @@
+body.iframe, html.iframe {
+margin: 0;
+padding: 0;
+height: 100%;
+height: 100vh;
+width: 100vw;
+}
+body.iframe.responsive, html.iframe.responsive { overflow: visible; }
+.chart {
+/* width: 100%; */
+/* height: 100%; */
+top: 0;
+left: 0;
+bottom: 0;
+right: 0;
+position: absolute;
+}
+#chart-17105 {
+}
+.map {
+width: 100%;
+height: 100%;
+position: relative;
+}
+.leaflet-container { background: transparent; }
+#map-17105 {
+background: #ffffff;
+}

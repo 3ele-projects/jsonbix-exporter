@@ -1,0 +1,12 @@
+"use strict";
+(function() {
+map17105.onEachFeature.push(function(feature, layer) {
+var map = map17105;
+if(!(feature.properties.tooltip && L.Util.trim(feature.properties.tooltip)) && feature.properties._fallbackTooltip && L.Util.trim(feature.properties._fallbackTooltip)) {
+feature.properties.tooltip = feature.properties._fallbackTooltip;
+}
+if(feature.properties.tooltip && L.Util.trim(feature.properties.tooltip)) {
+layer.bindTooltip(feature.properties.tooltip, { sticky: true, opacity: 1.0 });
+}
+});
+})();
